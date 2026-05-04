@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinanzApp — Control de Finanzas Personales</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =============================================
+       VARIABLES Y RESET
+    ============================================= */
+    :root {
+      --bg:           #f0f4f8;
+      --surface:      #ffffff;
+      --surface-2:    #f8fafc;
+      --border:       #e2e8f0;
+      --border-focus: #6366f1;
+      --text-1:       #0f172a;
+      --text-2:       #475569;
+      --text-3:       #94a3b8;
+      --indigo:       #6366f1;
+      --indigo-light: #eef2ff;
+      --indigo-dark:  #4338ca;
+      --green:        #22c55e;
+      --green-light:  #f0fdf4;
+      --green-dark:   #15803d;
+      --red:          #ef4444;
+      --red-light:    #fef2f2;
+      --red-dark:     #b91c1c;
+      --yellow:       #f59e0b;
+      --yellow-light: #fffbeb;
+      --purple:       #a855f7;
+      --purple-light: #faf5ff;
+      --font:         'Inter', sans-serif;
+      --font-display: 'Syne', sans-serif;
+      --radius:       12px;
+      --radius-sm:    8px;
+      --shadow:       0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md:    0 4px 6px -1px rgba(0,0,0,.08), 0 2px 4px -2px rgba(0,0,0,.05);
+      --shadow-lg:    0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.05);
+      --transition:   all .2s ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text-1);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* =============================================
+       HEADER
+    ============================================= */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--indigo), var(--purple));
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 18px;
+      box-shadow: 0 2px 8px rgba(99,102,241,.35);
+    }
+    .brand-name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--text-1); }
+    .brand-name span { color: var(--indigo); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-tag {
+      font-size: 11px; font-weight: 600;
+      color: var(--indigo);
+      background: var(--indigo-light);
+      border: 1px solid rgba(99,102,241,.2);
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    /* =============================================
+       LAYOUT
+    ============================================= */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; padding: 1rem; } }
+
+    /* =============================================
+       TARJETAS GENÉRICAS
+    ============================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1.1rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.2);
+    }
+    .card-body { padding: 1.4rem; }
+
+    /* =============================================
+       RESUMEN FINANCIERO — MÉTRICAS
+    ============================================= */
+    .metricas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 600px) { .metricas { grid-template-columns: 1fr; } }
+
+    .metrica {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .metrica::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+    }
+    .metrica.ingresos::before { background: var(--green); }
+    .metrica.gastos::before   { background: var(--red); }
+    .metrica.balance::before  { background: var(--indigo); }
+
+    .metrica:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .metrica-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); margin-bottom: 6px; }
+    .metrica-valor {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .metrica.ingresos .metrica-valor { color: var(--green-dark); }
+    .metrica.gastos   .metrica-valor { color: var(--red-dark); }
+    .metrica.balance  .metrica-valor { color: var(--indigo-dark); }
+    .metrica-valor.negativo { color: var(--red-dark) !important; }
+    .metrica-sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+    /* =============================================
+       BARRA DE PROGRESO PRESUPUESTO
+    ============================================= */
+    .presupuesto-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .presupuesto-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .presupuesto-titulo { font-size: 12px; font-weight: 600; color: var(--text-2); }
+    .presupuesto-pct { font-size: 12px; font-weight: 700; color: var(--text-1); }
+    .barra-bg { background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; }
+    .barra-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--green), #86efac);
+      transition: width .6s ease;
+    }
+    .barra-fill.alerta  { background: linear-gradient(90deg, var(--yellow), #fcd34d); }
+    .barra-fill.peligro { background: linear-gradient(90deg, var(--red), #fca5a5); }
+    .presupuesto-texto { font-size: 11px; color: var(--text-3); margin-top: 5px; }
+
+    /* =============================================
+       FORMULARIO
+    ============================================= */
+    .panel-form { position: sticky; top: 80px; }
+
+    .campo { margin-bottom: 1rem; }
+    .campo label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: 5px;
+    }
+    .campo label .req { color: var(--red); margin-left: 2px; }
+
+    .campo input, .campo select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-1);
+      font-family: var(--font);
+      font-size: 13px;
+      padding: .6rem .9rem;
+      outline: none;
+      transition: var(--transition);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .campo select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .75rem center;
+      padding-right: 2.2rem;
+    }
+    .campo input:focus, .campo select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+      background: var(--surface);
+    }
+    .campo input.valid   { border-color: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,.12); }
+    .campo input.invalid,
+    .campo select.invalid { border-color: var(--red);  box-shadow: 0 0 0 3px rgba(239,68,68,.12); }
+    .campo input::placeholder { color: var(--text-3); }
+
+    .error-msg { display: block; font-size: 11px; color: var(--red); margin-top: 4px; min-height: 16px; }
+
+    /* Fila de dos campos */
+    .campo-fila { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+
+    /* =============================================
+       BOTONES
+    ============================================= */
+    .botones { display: flex; gap: 8px; margin-top: 1.25rem; }
+    .btn {
+      flex: 1;
+      padding: .65rem 1rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), var(--purple));
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(99,102,241,.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text-2);
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--text-2); color: var(--text-1); }
+
+    /* Modo edición */
+    .card.modo-edicion { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(245,158,11,.15); }
+    .modo-edicion .card-title .dot { background: var(--yellow); box-shadow: 0 0 0 3px rgba(245,158,11,.25); }
+    .badge-modo {
+      display: none;
+      font-size: 11px; font-weight: 600;
+      background: var(--yellow-light);
+      color: var(--yellow);
+      border: 1px solid rgba(245,158,11,.3);
+      border-radius: 20px;
+      padding: 2px 10px;
+    }
+    .modo-edicion .badge-modo { display: inline-block; }
+    .btn-cancelar {
+      background: var(--red-light);
+      color: var(--red);
+      border: 1.5px solid rgba(239,68,68,.25);
+      display: none;
+    }
+    .modo-edicion .btn-cancelar { display: flex; align-items: center; justify-content: center; }
+
+    /* =============================================
+       PANEL DERECHO
+    ============================================= */
+    .panel-right { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    /* =============================================
+       TOOLBAR TRANSACCIONES
+    ============================================= */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .toolbar-izq { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar-der { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buscador */
+    .search-wrap { position: relative; }
+    .search-wrap input {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-1);
+      font-family: var(--font);
+      font-size: 12px;
+      padding: .4rem .75rem .4rem 1.9rem;
+      outline: none;
+      transition: var(--transition);
+      width: 180px;
+    }
+    .search-wrap input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+    .search-wrap input::placeholder { color: var(--text-3); }
+    .search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 13px; pointer-events: none; }
+
+    /* Filtros tipo/categoría */
+    .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filtro-btn {
+      padding: 4px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filtro-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+    .filtro-btn.activo { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-light); font-weight: 600; }
+    .filtro-btn.f-ingreso.activo { border-color: var(--green-dark); color: var(--green-dark); background: var(--green-light); }
+    .filtro-btn.f-gasto.activo   { border-color: var(--red-dark);   color: var(--red-dark);   background: var(--red-light); }
+
+    /* Botón exportar */
+    .btn-export {
+      padding: 5px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-export:hover { border-color: var(--green-dark); color: var(--green-dark); background: var(--green-light); }
+
+    /* =============================================
+       LISTA DE TRANSACCIONES
+    ============================================= */
+    .lista-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .transaccion-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: .9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+      animation: slideIn .3s ease both;
+    }
+    .transaccion-item:last-child { border-bottom: none; }
+    .transaccion-item:hover { background: var(--surface-2); }
+    .transaccion-item.editando { background: var(--yellow-light); border-left: 3px solid var(--yellow); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Ícono tipo */
+    .tipo-icono {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .tipo-icono.ingreso { background: var(--green-light); }
+    .tipo-icono.gasto   { background: var(--red-light); }
+
+    /* Info */
+    .tx-info {}
+    .tx-desc { font-size: 13px; font-weight: 600; color: var(--text-1); }
+    .tx-meta { font-size: 11px; color: var(--text-3); display: flex; gap: 8px; margin-top: 1px; flex-wrap: wrap; }
+
+    /* Monto */
+    .tx-monto { font-size: 14px; font-weight: 700; text-align: right; flex-shrink: 0; }
+    .tx-monto.ingreso { color: var(--green-dark); }
+    .tx-monto.gasto   { color: var(--red-dark); }
+
+    /* Acciones */
+    .tx-acciones { display: flex; gap: 5px; flex-shrink: 0; }
+    .btn-icono {
+      width: 28px; height: 28px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .btn-icono.editar:hover   { border-color: var(--yellow); background: var(--yellow-light); }
+    .btn-icono.eliminar:hover { border-color: var(--red);    background: var(--red-light); }
+
+    /* Resaltado búsqueda */
+    mark { background: rgba(99,102,241,.18); color: var(--indigo-dark); border-radius: 2px; padding: 0 1px; }
+
+    /* Estado vacío */
+    .empty {
+      padding: 3rem 1rem;
+      text-align: center;
+      color: var(--text-3);
+    }
+    .empty-icon { font-size: 2.5rem; margin-bottom: .75rem; opacity: .5; }
+    .empty p { font-size: 13px; }
+
+    /* Contador resultados */
+    .resultado-count {
+      font-size: 11px;
+      color: var(--text-3);
+      padding: .45rem 1.2rem;
+      border-top: 1px solid var(--border);
+      text-align: right;
+    }
+
+    /* =============================================
+       BADGES CATEGORÍA
+    ============================================= */
+    .badge-cat {
+      display: inline-block;
+      font-size: 10px; font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 20px;
+      letter-spacing: .03em;
+    }
+    .cat-alimentacion { background:#fef3c7; color:#92400e; }
+    .cat-transporte   { background:#e0f2fe; color:#075985; }
+    .cat-arriendo     { background:#fce7f3; color:#9d174d; }
+    .cat-educacion    { background:#ede9fe; color:#5b21b6; }
+    .cat-salud        { background:#dcfce7; color:#166534; }
+    .cat-entretención { background:#ffedd5; color:#9a3412; }
+    .cat-sueldo       { background:#d1fae5; color:#065f46; }
+    .cat-freelance    { background:#ddd6fe; color:#4c1d95; }
+    .cat-bono         { background:#fef9c3; color:#713f12; }
+    .cat-otro         { background:#f1f5f9; color:#475569; }
+
+    /* =============================================
+       GRÁFICO DE CATEGORÍAS
+    ============================================= */
+    .grafico-wrap { padding: 1rem 1.4rem 1.4rem; }
+    .grafico-titulo { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: .75rem; text-transform: uppercase; letter-spacing: .07em; }
+    .barra-cat { margin-bottom: .55rem; }
+    .barra-cat-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+    .barra-cat-nombre { color: var(--text-1); font-weight: 500; }
+    .barra-cat-monto  { color: var(--text-2); font-weight: 600; }
+    .barra-cat-bg { background: var(--border); border-radius: 99px; height: 6px; overflow: hidden; }
+    .barra-cat-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+
+    /* =============================================
+       SECCIÓN USO DE IA
+    ============================================= */
+    .ia-toggle-btn {
+      width: 100%; padding: 1rem 1.4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: transparent; border: none;
+      color: var(--text-1); font-family: var(--font);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: var(--transition);
+    }
+    .ia-toggle-btn:hover { background: var(--surface-2); }
+    .ia-label { display: flex; align-items: center; gap: 8px; }
+    .ia-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168,85,247,.2);
+    }
+    .ia-arrow { color: var(--text-3); transition: transform .2s; }
+    .ia-arrow.open { transform: rotate(180deg); }
+    .ia-body { display: none; padding: 0 1.4rem 1.4rem; border-top: 1px solid var(--border); }
+    .ia-body.visible { display: block; }
+
+    .prompt-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+    .prompt-card-header {
+      padding: .5rem 1rem;
+      background: var(--purple-light);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px; font-weight: 600;
+      color: var(--purple);
+      text-transform: uppercase; letter-spacing: .07em;
+    }
+    .prompt-card-body { padding: .85rem 1rem; font-size: 12px; line-height: 1.7; }
+    .prompt-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text-3); margin-bottom: 3px; margin-top: 8px; }
+    .prompt-label:first-child { margin-top: 0; }
+    .prompt-text {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: .5rem .85rem;
+      font-size: 12px; color: var(--text-2); white-space: pre-wrap;
+    }
+    .prompt-mejora { color: var(--green-dark); }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 600px) {
+      header { padding: .85rem 1rem; }
+      .metricas { grid-template-columns: 1fr 1fr; }
+      .metricas .metrica:last-child { grid-column: 1 / -1; }
+      .transaccion-item { grid-template-columns: auto 1fr auto; }
+      .tx-monto { display: none; }
+      .toolbar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="brand-icon">💰</div>
+    <div class="brand-name">Finanz<span>App</span></div>
+  </div>
+  <div class="header-right">
+    <span class="header-tag">Control de Finanzas Personales</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ══ COLUMNA IZQUIERDA: FORMULARIO ══ -->
+  <aside class="panel-form">
+    <div class="card" id="cardForm">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="dot"></span>
+          <span id="formTitulo">Nueva Transacción</span>
+          <span class="badge-modo">Editando</span>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <!-- Tipo (select) -->
+        <div class="campo">
+          <label for="tipo">Tipo <span class="req">*</span></label>
+          <select id="tipo">
+            <option value="">— Seleccionar —</option>
+            <option value="ingreso">💚 Ingreso</option>
+            <option value="gasto">🔴 Gasto</option>
+          </select>
+          <span id="tipoError" class="error-msg"></span>
+        </div>
+
+        <!-- Descripción (texto) -->
+        <div class="campo">
+          <label for="descripcion">Descripción <span class="req">*</span></label>
+          <input type="text" id="descripcion" placeholder="Ej: Sueldo enero, Almuerzo, Arriendo">
+          <span id="descripcionError" class="error-msg"></span>
+        </div>
+
+        <!-- Monto (número) -->
+        <div class="campo">
+          <label for="monto">Monto (CLP) <span class="req">*</span></label>
+          <input type="text" id="monto" placeholder="Ej: 350000">
+          <span id="montoError" class="error-msg"></span>
+        </div>
+
+        <!-- Categoría + Fecha en fila -->
+        <div class="campo-fila">
+          <div class="campo">
+            <label for="categoria">Categoría <span class="req">*</span></label>
+            <select id="categoria">
+              <option value="">— Categoría —</option>
+              <optgroup label="Gastos">
+                <option value="alimentacion">🍔 Alimentación</option>
+                <option value="transporte">🚌 Transporte</option>
+                <option value="arriendo">🏠 Arriendo</option>
+                <option value="educacion">📚 Educación</option>
+                <option value="salud">🏥 Salud</option>
+                <option value="entretención">🎬 Entretención</option>
+              </optgroup>
+              <optgroup label="Ingresos">
+                <option value="sueldo">💼 Sueldo</option>
+                <option value="freelance">💻 Freelance</option>
+                <option value="bono">⭐ Bono</option>
+              </optgroup>
+              <option value="otro">📦 Otro</option>
+            </select>
+            <span id="categoriaError" class="error-msg"></span>
+          </div>
+
+          <!-- Fecha (input date) -->
+          <div class="campo">
+            <label for="fecha">Fecha <span class="req">*</span></label>
+            <input type="date" id="fecha">
+            <span id="fechaError" class="error-msg"></span>
+          </div>
+        </div>
+
+        <!-- Email o alias del responsable -->
+        <div class="campo">
+          <label for="email">Email de contacto <span class="req">*</span></label>
+          <input type="text" id="email" placeholder="Ej: yo@correo.com">
+          <span id="emailError" class="error-msg"></span>
+        </div>
+
+        <div class="botones">
+          <button class="btn btn-primary" id="btnGuardar">+ Registrar</button>
+          <button class="btn btn-cancelar" id="btnCancelar">✕</button>
+          <button class="btn btn-secondary" id="btnLimpiar">Limpiar</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Presupuesto mensual -->
+    <div class="card" style="margin-top:1rem;">
+      <div class="card-header">
+        <div class="card-title"><span class="dot" style="background:var(--yellow);box-shadow:0 0 0 3px rgba(245,158,11,.2)"></span>Presupuesto mensual de gastos</div>
+      </div>
+      <div class="card-body" style="padding-top:.9rem;padding-bottom:1rem;">
+        <div class="campo" style="margin-bottom:.5rem;">
+          <label for="presupuesto">Límite mensual (CLP)</label>
+          <input type="text" id="presupuesto" placeholder="Ej: 600000">
+        </div>
+        <div id="presupuestoBarraWrap" style="display:none;margin-top:.75rem;">
+          <div class="presupuesto-wrap">
+            <div class="presupuesto-header">
+              <span class="presupuesto-titulo">Gasto del mes vs límite</span>
+              <span class="presupuesto-pct" id="presupuestoPct">0%</span>
+            </div>
+            <div class="barra-bg"><div class="barra-fill" id="presupuestoBarra" style="width:0%"></div></div>
+            <div class="presupuesto-texto" id="presupuestoTexto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══ COLUMNA DERECHA ══ -->
+  <section class="panel-right">
+
+    <!-- Métricas -->
+    <div class="metricas">
+      <div class="metrica ingresos">
+        <div class="metrica-label">💚 Ingresos</div>
+        <div class="metrica-valor" id="statIngresos">$0</div>
+        <div class="metrica-sub" id="statIngresosN">0 registros</div>
+      </div>
+      <div class="metrica gastos">
+        <div class="metrica-label">🔴 Gastos</div>
+        <div class="metrica-valor" id="statGastos">$0</div>
+        <div class="metrica-sub" id="statGastosN">0 registros</div>
+      </div>
+      <div class="metrica balance">
+        <div class="metrica-label">⚖️ Balance</div>
+        <div class="metrica-valor" id="statBalance">$0</div>
+        <div class="metrica-sub" id="statBalanceSub">Este mes</div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-izq">
+        <div class="filtros" id="filtrosTipo">
+          <button class="filtro-btn activo" data-filtro="todos">Todos</button>
+          <button class="filtro-btn f-ingreso" data-filtro="ingreso">💚 Ingresos</button>
+          <button class="filtro-btn f-gasto"   data-filtro="gasto">🔴 Gastos</button>
+        </div>
+      </div>
+      <div class="toolbar-der">
+        <!-- [IA-ASISTIDO] Buscador en tiempo real sugerido por Claude — Prompt #03 -->
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="buscador" placeholder="Buscar transacción...">
+        </div>
+        <button class="btn-export" id="btnExport">↓ CSV</button>
+      </div>
+    </div>
+
+    <!-- Lista de transacciones -->
+    <div class="lista-wrap">
+      <div id="listaTx"></div>
+      <div class="resultado-count" id="resultCount"></div>
+    </div>
+
+    <!-- Gráfico de categorías -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><span class="dot" style="background:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.2)"></span>Gastos por categoría</div>
+      </div>
+      <div class="grafico-wrap" id="graficoCategorias">
+        <p style="font-size:12px;color:var(--text-3);text-align:center;padding:.5rem 0;">Sin gastos registrados aún.</p>
+      </div>
+    </div>
+
+    <!-- Sección Uso de IA -->
+    <div class="card">
+      <button class="ia-toggle-btn" id="iaToggle">
+        <span class="ia-label"><span class="ia-dot"></span>Uso de Inteligencia Artificial</span>
+        <span class="ia-arrow" id="iaArrow">▾</span>
+      </button>
+      <div class="ia-body" id="iaBody">
+
+        <div class="prompt-card">
+          <div class="prompt-card-header">Prompt #01 — Validación de monto y fecha</div>
+          <div class="prompt-card-body">
+            <div class="prompt-label">Prompt enviado:</div>
+            <div class="prompt-text">Necesito validar en JavaScript: (1) un campo de monto en CLP que solo acepte números enteros positivos mayores a 0 y menores a 100 millones, (2) una fecha que no sea futura ni mayor a 2 años atrás. Retorna {esValido, mensaje} para cada caso.</div>
+            <div class="prompt-label prompt-mejora">Mejora aplicada:</div>
+            <div class="prompt-text prompt-mejora">La IA propuso usar parseInt + isNaN para el monto y comparar objetos Date para la fecha. El aporte clave fue el límite de 2 años hacia atrás (un edge case no considerado) y el formateo con toLocaleDateString para el mensaje de error. Se marcó con [IA-ASISTIDO].</div>
+          </div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card-header">Prompt #02 — Prevención XSS con createElement</div>
+          <div class="prompt-card-body">
+            <div class="prompt-label">Prompt enviado:</div>
+            <div class="prompt-text">Tengo una función que renderiza tarjetas de transacciones usando innerHTML con datos del usuario. ¿Cómo la refactorizo con createElement y textContent para prevenir XSS? Necesito que quede modular y manejable.</div>
+            <div class="prompt-label prompt-mejora">Mejora aplicada:</div>
+            <div class="prompt-text prompt-mejora">La IA refactorizó crearItemTx() con createElement por cada elemento. Propuso también la función sanitizarTexto() para escapar & < > " ' antes de almacenar. Se aplicó el patrón "crear → setear textContent → appendChild" en toda la renderización. Marcado con [IA-ASISTIDO].</div>
+          </div>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-card-header">Prompt #03 — Búsqueda y resaltado seguro</div>
+          <div class="prompt-card-body">
+            <div class="prompt-label">Prompt enviado:</div>
+            <div class="prompt-text">¿Cómo implemento búsqueda en tiempo real sobre un arreglo de objetos JS que filtre por descripción, categoría y email, y resalte el texto encontrado en el DOM sin usar innerHTML con los datos del usuario?</div>
+            <div class="prompt-label prompt-mejora">Mejora aplicada:</div>
+            <div class="prompt-text prompt-mejora">La IA sugirió Array.filter + toLowerCase para búsqueda multi-campo, y para resaltar: TreeWalker + splitText() + createElement('mark'). Técnica DOM nativa 100% segura. Integrado en filtrarTransacciones() y resaltarTexto(). Marcado con [IA-ASISTIDO].</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+</div><!-- /container -->
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* =============================================
+   DATOS DE DEMO
+   Arreglo de objetos como estructura de datos principal.
+============================================= */
+/**
+ * @typedef {{id:string, tipo:string, descripcion:string, monto:number, categoria:string, fecha:string, email:string}} Transaccion
+ * @type {Transaccion[]}
+ */
+let transacciones = [
+  { id:'d-001', tipo:'ingreso', descripcion:'Sueldo enero',       monto:580000, categoria:'sueldo',       fecha:'2025-05-01', email:'yo@correo.com'    },
+  { id:'d-002', tipo:'gasto',   descripcion:'Arriendo mensual',   monto:250000, categoria:'arriendo',     fecha:'2025-05-02', email:'yo@correo.com'    },
+  { id:'d-003', tipo:'gasto',   descripcion:'Supermercado Líder', monto:68400,  categoria:'alimentacion', fecha:'2025-05-03', email:'yo@correo.com'    },
+  { id:'d-004', tipo:'ingreso', descripcion:'Proyecto freelance', monto:120000, categoria:'freelance',    fecha:'2025-05-04', email:'cli@empresa.cl'   },
+  { id:'d-005', tipo:'gasto',   descripcion:'Bip! recarga',       monto:10000,  categoria:'transporte',   fecha:'2025-05-05', email:'yo@correo.com'    }
+];
+
+let filtroActivo  = 'todos';
+let textoBusqueda = '';
+let idEditando    = null;
+
+/* ─── REFERENCIAS DOM ─── */
+const selTipo        = document.getElementById('tipo');
+const inDesc         = document.getElementById('descripcion');
+const inMonto        = document.getElementById('monto');
+const selCategoria   = document.getElementById('categoria');
+const inFecha        = document.getElementById('fecha');
+const inEmail        = document.getElementById('email');
+const inPresupuesto  = document.getElementById('presupuesto');
+const buscador       = document.getElementById('buscador');
+
+const errTipo        = document.getElementById('tipoError');
+const errDesc        = document.getElementById('descripcionError');
+const errMonto       = document.getElementById('montoError');
+const errCategoria   = document.getElementById('categoriaError');
+const errFecha       = document.getElementById('fechaError');
+const errEmail       = document.getElementById('emailError');
+
+const btnGuardar     = document.getElementById('btnGuardar');
+const btnLimpiar     = document.getElementById('btnLimpiar');
+const btnCancelar    = document.getElementById('btnCancelar');
+const btnExport      = document.getElementById('btnExport');
+const cardForm       = document.getElementById('cardForm');
+const formTitulo     = document.getElementById('formTitulo');
+const listaTx        = document.getElementById('listaTx');
+const resultCount    = document.getElementById('resultCount');
+const iaToggle       = document.getElementById('iaToggle');
+const iaBody         = document.getElementById('iaBody');
+const iaArrow        = document.getElementById('iaArrow');
+
+/* =============================================
+   SANITIZACIÓN — SEGURIDAD XSS
+   [IA-ASISTIDO] Caracteres y patrón sugerido por Claude — Prompt #02
+============================================= */
+/**
+ * Escapa los 5 caracteres HTML peligrosos antes de almacenar.
+ * Previene XSS en caso de que algún dato se use en contextos HTML.
+ * @param {string} texto
+ * @returns {string}
+ */
+function sanitizarTexto(texto) {
+  // [IA-ASISTIDO] Guardia de tipo + escape de 5 chars — Claude Prompt #02
+  if (!texto || typeof texto !== 'string') return '';
+  return texto
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+/* =============================================
+   VALIDACIÓN MODULAR
+   [IA-ASISTIDO] Estructura y regex generadas con Claude — Prompt #01
+============================================= */
+/**
+ * Valida un campo según su tipo.
+ * @param {string} valor
+ * @param {string} tipo - 'descripcion'|'monto'|'email'|'fecha'|'select'
+ * @returns {{esValido:boolean, mensaje:string}}
+ */
+function validarCampo(valor, tipo) {
+  // [IA-ASISTIDO] Guardia de nulo sugerida por Claude — Prompt #01
+  if (valor === null || valor === undefined || String(valor).trim() === '') {
+    return { esValido: false, mensaje: 'Este campo es obligatorio.' };
+  }
+  const val = String(valor).trim();
+
+  switch (tipo) {
+    case 'descripcion': {
+      if (val.length < 3) return { esValido: false, mensaje: 'Mínimo 3 caracteres.' };
+      if (val.length > 80) return { esValido: false, mensaje: 'Máximo 80 caracteres.' };
+      break;
+    }
+    case 'monto': {
+      // [IA-ASISTIDO] Validación de entero positivo con límite — Claude Prompt #01
+      const n = parseInt(val.replace(/\./g, ''), 10);
+      if (isNaN(n) || n <= 0)          return { esValido: false, mensaje: 'Ingresa un número entero positivo.' };
+      if (n > 100_000_000)              return { esValido: false, mensaje: 'El monto no puede superar $100.000.000.' };
+      break;
+    }
+    case 'email': {
+      // [IA-ASISTIDO] Regex de email estricta — Claude Prompt #01
+      const regex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+      if (!regex.test(val)) return { esValido: false, mensaje: 'Email inválido (ej: yo@correo.com).' };
+      break;
+    }
+    case 'fecha': {
+      // [IA-ASISTIDO] Validación de rango de fechas sugerida por Claude — Prompt #01
+      const d = new Date(val + 'T00:00:00');
+      if (isNaN(d.getTime()))           return { esValido: false, mensaje: 'Fecha inválida.' };
+      const hoy      = new Date(); hoy.setHours(0,0,0,0);
+      const dosAnios = new Date(); dosAnios.setFullYear(dosAnios.getFullYear() - 2);
+      if (d > hoy)                      return { esValido: false, mensaje: 'La fecha no puede ser futura.' };
+      if (d < dosAnios)                 return { esValido: false, mensaje: `No puede ser anterior a ${dosAnios.toLocaleDateString('es-CL')}.` };
+      break;
+    }
+    case 'select': {
+      return { esValido: true, mensaje: '' };
+    }
+  }
+  return { esValido: true, mensaje: '' };
+}
+
+/**
+ * Aplica clase CSS valid/invalid y muestra mensaje de error.
+ * @param {HTMLElement} el
+ * @param {HTMLElement} errEl
+ * @param {boolean} esValido
+ * @param {string} mensaje
+ */
+function aplicarFeedback(el, errEl, esValido, mensaje) {
+  el.classList.toggle('valid',   esValido);
+  el.classList.toggle('invalid', !esValido);
+  if (errEl) errEl.textContent = esValido ? '' : mensaje;
+}
+
+/* ─── VALIDACIÓN EN TIEMPO REAL ─── */
+inDesc.addEventListener('input', function () {
+  if (!this.value) { this.classList.remove('valid','invalid'); errDesc.textContent=''; return; }
+  const r = validarCampo(this.value, 'descripcion');
+  aplicarFeedback(this, errDesc, r.esValido, r.mensaje);
+});
+inMonto.addEventListener('input', function () {
+  if (!this.value) { this.classList.remove('valid','invalid'); errMonto.textContent=''; return; }
+  const r = validarCampo(this.value, 'monto');
+  aplicarFeedback(this, errMonto, r.esValido, r.mensaje);
+});
+inEmail.addEventListener('input', function () {
+  if (!this.value) { this.classList.remove('valid','invalid'); errEmail.textContent=''; return; }
+  const r = validarCampo(this.value, 'email');
+  aplicarFeedback(this, errEmail, r.esValido, r.mensaje);
+});
+inFecha.addEventListener('change', function () {
+  if (!this.value) { this.classList.remove('valid','invalid'); errFecha.textContent=''; return; }
+  const r = validarCampo(this.value, 'fecha');
+  aplicarFeedback(this, errFecha, r.esValido, r.mensaje);
+});
+selTipo.addEventListener('change', function () {
+  const ok = this.value !== '';
+  this.classList.toggle('invalid', !ok);
+  errTipo.textContent = ok ? '' : 'Selecciona un tipo.';
+});
+selCategoria.addEventListener('change', function () {
+  const ok = this.value !== '';
+  this.classList.toggle('invalid', !ok);
+  errCategoria.textContent = ok ? '' : 'Selecciona una categoría.';
+});
+
+/* =============================================
+   AGREGAR / ACTUALIZAR TRANSACCIÓN
+============================================= */
+/**
+ * Valida el formulario y agrega una nueva transacción o actualiza la existente.
+ */
+function guardarTransaccion() {
+  const tipo        = selTipo.value;
+  const descripcion = inDesc.value.trim();
+  const montoStr    = inMonto.value.trim();
+  const categoria   = selCategoria.value;
+  const fecha       = inFecha.value;
+  const email       = inEmail.value.trim();
+
+  const vTipo  = { esValido: tipo !== '',      mensaje: 'Selecciona un tipo.'      };
+  const vDesc  = validarCampo(descripcion, 'descripcion');
+  const vMonto = validarCampo(montoStr,    'monto');
+  const vCat   = { esValido: categoria !== '', mensaje: 'Selecciona una categoría.' };
+  const vFecha = validarCampo(fecha,       'fecha');
+  const vEmail = validarCampo(email,       'email');
+
+  aplicarFeedback(selTipo,       errTipo,      vTipo.esValido,  vTipo.mensaje);
+  aplicarFeedback(inDesc,        errDesc,      vDesc.esValido,  vDesc.mensaje);
+  aplicarFeedback(inMonto,       errMonto,     vMonto.esValido, vMonto.mensaje);
+  aplicarFeedback(selCategoria,  errCategoria, vCat.esValido,   vCat.mensaje);
+  aplicarFeedback(inFecha,       errFecha,     vFecha.esValido, vFecha.mensaje);
+  aplicarFeedback(inEmail,       errEmail,     vEmail.esValido, vEmail.mensaje);
+
+  if (![vTipo,vDesc,vMonto,vCat,vFecha,vEmail].every(v => v.esValido)) return;
+
+  const monto = parseInt(montoStr.replace(/\./g, ''), 10);
+
+  if (idEditando !== null) {
+    // MODO EDICIÓN — actualizar objeto en el arreglo con findIndex
+    const idx = transacciones.findIndex(t => t.id === idEditando);
+    if (idx !== -1) {
+      transacciones[idx] = {
+        id:          idEditando,
+        tipo:        sanitizarTexto(tipo),
+        descripcion: sanitizarTexto(descripcion),
+        monto,
+        categoria:   sanitizarTexto(categoria),
+        fecha:       sanitizarTexto(fecha),
+        email:       sanitizarTexto(email)
+      };
+    }
+    cancelarEdicion();
+  } else {
+    // MODO AGREGAR — push de nuevo objeto
+    transacciones.push({
+      id:          crypto.randomUUID ? crypto.randomUUID() : `tx-${Date.now()}`,
+      tipo:        sanitizarTexto(tipo),
+      descripcion: sanitizarTexto(descripcion),
+      monto,
+      categoria:   sanitizarTexto(categoria),
+      fecha:       sanitizarTexto(fecha),
+      email:       sanitizarTexto(email)
+    });
+    limpiarFormulario();
+  }
+
+  renderizarLista();
+  actualizarStats();
+  actualizarGrafico();
+  actualizarPresupuesto();
+}
+
+/* =============================================
+   EDITAR TRANSACCIÓN
+============================================= */
+/**
+ * Carga los datos de una transacción en el formulario para edición.
+ * @param {string} id
+ */
+function editarTransaccion(id) {
+  const tx = transacciones.find(t => t.id === id);
+  if (!tx) return;
+
+  idEditando = id;
+  selTipo.value      = tx.tipo;
+  inDesc.value       = tx.descripcion;
+  inMonto.value      = tx.monto.toString();
+  selCategoria.value = tx.categoria;
+  inFecha.value      = tx.fecha;
+  inEmail.value      = tx.email;
+
+  [inDesc, inMonto, inEmail, inFecha].forEach(el => el.classList.remove('valid','invalid'));
+  [errTipo, errDesc, errMonto, errCategoria, errFecha, errEmail].forEach(el => el.textContent = '');
+
+  cardForm.classList.add('modo-edicion');
+  formTitulo.textContent = 'Editar Transacción';
+  btnGuardar.textContent = '✓ Guardar';
+
+  cardForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  renderizarLista();
+}
+
+/**
+ * Cancela el modo edición y restaura el formulario al estado inicial.
+ */
+function cancelarEdicion() {
+  idEditando = null;
+  cardForm.classList.remove('modo-edicion');
+  formTitulo.textContent = 'Nueva Transacción';
+  btnGuardar.textContent = '+ Registrar';
+  limpiarFormulario();
+  renderizarLista();
+}
+
+/* =============================================
+   ELIMINAR TRANSACCIÓN
+============================================= */
+/**
+ * Elimina una transacción del arreglo usando Array.filter().
+ * @param {string} id
+ */
+function eliminarTransaccion(id) {
+  transacciones = transacciones.filter(t => t.id !== id);
+  if (idEditando === id) cancelarEdicion();
+  renderizarLista();
+  actualizarStats();
+  actualizarGrafico();
+  actualizarPresupuesto();
+}
+
+/* =============================================
+   FILTRADO COMBINADO
+   [IA-ASISTIDO] Búsqueda multi-campo sugerida por Claude — Prompt #03
+============================================= */
+/**
+ * Filtra el arreglo de transacciones por tipo y texto de búsqueda.
+ * Busca simultáneamente en descripción, categoría y email.
+ * @param {string} filtro - 'todos'|'ingreso'|'gasto'
+ * @param {string} busqueda
+ * @returns {Transaccion[]}
+ */
+function filtrarTransacciones(filtro, busqueda) {
+  let res = filtro === 'todos'
+    ? transacciones
+    : transacciones.filter(t => t.tipo === filtro);
+
+  if (busqueda.trim()) {
+    const q = busqueda.trim().toLowerCase();
+    // [IA-ASISTIDO] filter multi-campo — Claude Prompt #03
+    res = res.filter(t =>
+      t.descripcion.toLowerCase().includes(q) ||
+      t.categoria.toLowerCase().includes(q)   ||
+      t.email.toLowerCase().includes(q)
+    );
+  }
+  return res;
+}
+
+/* =============================================
+   RESALTADO SEGURO (sin innerHTML de usuario)
+   [IA-ASISTIDO] TreeWalker + splitText — Claude Prompt #03
+============================================= */
+/**
+ * Resalta ocurrencias de un texto dentro de un contenedor DOM
+ * usando TreeWalker y splitText. 100% seguro, sin innerHTML.
+ * @param {HTMLElement} contenedor
+ * @param {string} busqueda
+ */
+function resaltarTexto(contenedor, busqueda) {
+  if (!busqueda || !busqueda.trim()) return;
+  const q = busqueda.trim().toLowerCase();
+  const walker = document.createTreeWalker(contenedor, NodeFilter.SHOW_TEXT);
+  const nodos = [];
+  let n;
+  // [IA-ASISTIDO] Técnica TreeWalker + splitText — Claude Prompt #03
+  while ((n = walker.nextNode())) nodos.push(n);
+  nodos.forEach(nodoTexto => {
+    const idx = nodoTexto.textContent.toLowerCase().indexOf(q);
+    if (idx === -1) return;
+    const coincidencia = nodoTexto.splitText(idx);
+    coincidencia.splitText(q.length);
+    const mark = document.createElement('mark');
+    coincidencia.parentNode.insertBefore(mark, coincidencia);
+    mark.appendChild(coincidencia);
+  });
+}
+
+/* =============================================
+   RENDERIZAR LISTA (DOM SEGURO — sin innerHTML de usuario)
+   [IA-ASISTIDO] Patrón createElement+textContent — Claude Prompt #02
+============================================= */
+/**
+ * Limpia y reconstruye la lista de transacciones aplicando filtros.
+ * Usa EXCLUSIVAMENTE createElement + textContent. Nunca innerHTML con datos del usuario.
+ */
+function renderizarLista() {
+  const datos = filtrarTransacciones(filtroActivo, textoBusqueda);
+
+  // Vaciar lista de forma segura
+  while (listaTx.firstChild) listaTx.removeChild(listaTx.firstChild);
+
+  if (datos.length === 0) {
+    const div  = document.createElement('div');
+    div.className = 'empty';
+    const icon = document.createElement('div');
+    icon.className = 'empty-icon';
+    icon.textContent = '💸';
+    const p = document.createElement('p');
+    p.textContent = textoBusqueda
+      ? `Sin resultados para "${textoBusqueda}"`
+      : 'No hay transacciones. ¡Registra la primera!';
+    div.appendChild(icon);
+    div.appendChild(p);
+    listaTx.appendChild(div);
+    resultCount.textContent = '';
+    return;
+  }
+
+  // Ordenar: más recientes primero
+  const ordenados = [...datos].sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+  ordenados.forEach(tx => {
+    const item = crearItemTx(tx);
+    if (tx.id === idEditando) item.classList.add('editando');
+    if (textoBusqueda.trim()) resaltarTexto(item, textoBusqueda);
+    listaTx.appendChild(item);
+  });
+
+  resultCount.textContent = datos.length === transacciones.length
+    ? `${datos.length} transacción${datos.length !== 1 ? 'es' : ''} en total`
+    : `${datos.length} de ${transacciones.length} transacciones`;
+}
+
+/**
+ * Crea un elemento DOM para una transacción usando SOLO createElement + textContent.
+ * [IA-ASISTIDO] Patrón seguro refactorizado con Claude — Prompt #02
+ * @param {Transaccion} tx
+ * @returns {HTMLElement}
+ */
+function crearItemTx(tx) {
+  const item = document.createElement('div');
+  item.className = 'transaccion-item';
+
+  // Ícono tipo
+  const icono = document.createElement('div');
+  icono.className = `tipo-icono ${tx.tipo}`;
+  icono.textContent = tx.tipo === 'ingreso' ? '💚' : '🔴';
+
+  // Info
+  const info = document.createElement('div');
+  info.className = 'tx-info';
+
+  const desc = document.createElement('div');
+  desc.className = 'tx-desc';
+  desc.textContent = tx.descripcion;
+
+  const meta = document.createElement('div');
+  meta.className = 'tx-meta';
+
+  const spanFecha = document.createElement('span');
+  spanFecha.textContent = new Date(tx.fecha + 'T00:00:00').toLocaleDateString('es-CL', { day:'2-digit', month:'short', year:'numeric' });
+
+  const spanCat = document.createElement('span');
+  spanCat.className = `badge-cat cat-${tx.categoria}`;
+  spanCat.textContent = tx.categoria.charAt(0).toUpperCase() + tx.categoria.slice(1);
+
+  const spanEmail = document.createElement('span');
+  spanEmail.textContent = tx.email;
+  spanEmail.style.color = 'var(--text-3)';
+
+  meta.appendChild(spanFecha);
+  meta.appendChild(spanCat);
+  meta.appendChild(spanEmail);
+  info.appendChild(desc);
+  info.appendChild(meta);
+
+  // Monto
+  const monto = document.createElement('div');
+  monto.className = `tx-monto ${tx.tipo}`;
+  monto.textContent = (tx.tipo === 'gasto' ? '−' : '+') + '$' + tx.monto.toLocaleString('es-CL');
+
+  // Acciones
+  const acciones = document.createElement('div');
+  acciones.className = 'tx-acciones';
+
+  const btnEdit = document.createElement('button');
+  btnEdit.className = 'btn-icono editar';
+  btnEdit.title = 'Editar';
+  btnEdit.textContent = '✏️';
+  btnEdit.addEventListener('click', () => editarTransaccion(tx.id));
+
+  const btnElim = document.createElement('button');
+  btnElim.className = 'btn-icono eliminar';
+  btnElim.title = 'Eliminar';
+  btnElim.textContent = '🗑️';
+  btnElim.addEventListener('click', () => eliminarTransaccion(tx.id));
+
+  acciones.appendChild(btnEdit);
+  acciones.appendChild(btnElim);
+
+  item.append(icono, info, monto, acciones);
+  return item;
+}
+
+/* =============================================
+   ESTADÍSTICAS
+============================================= */
+/**
+ * Calcula y muestra ingresos, gastos y balance en las métricas.
+ * Usa Array.filter() + Array.reduce() sobre el arreglo principal.
+ */
+function actualizarStats() {
+  const ingresos = transacciones
+    .filter(t => t.tipo === 'ingreso')
+    .reduce((sum, t) => sum + t.monto, 0);
+
+  const gastos = transacciones
+    .filter(t => t.tipo === 'gasto')
+    .reduce((sum, t) => sum + t.monto, 0);
+
+  const balance = ingresos - gastos;
+  const nI = transacciones.filter(t => t.tipo === 'ingreso').length;
+  const nG = transacciones.filter(t => t.tipo === 'gasto').length;
+
+  document.getElementById('statIngresos').textContent = '$' + ingresos.toLocaleString('es-CL');
+  document.getElementById('statGastos').textContent   = '$' + gastos.toLocaleString('es-CL');
+  const balEl = document.getElementById('statBalance');
+  balEl.textContent = (balance < 0 ? '−$' : '$') + Math.abs(balance).toLocaleString('es-CL');
+  balEl.classList.toggle('negativo', balance < 0);
+  document.getElementById('statIngresosN').textContent = `${nI} registro${nI !== 1 ? 's' : ''}`;
+  document.getElementById('statGastosN').textContent   = `${nG} registro${nG !== 1 ? 's' : ''}`;
+  document.getElementById('statBalanceSub').textContent = balance >= 0 ? '✅ Positivo' : '⚠️ Déficit';
+}
+
+/* =============================================
+   GRÁFICO DE CATEGORÍAS (barras DOM puras)
+============================================= */
+/**
+ * Construye el gráfico de barras de gastos por categoría.
+ * Usa Array.reduce() para agrupar y createElement para renderizar.
+ */
+function actualizarGrafico() {
+  const wrap = document.getElementById('graficoCategorias');
+  while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+
+  // Agrupar gastos por categoría con reduce()
+  const porCategoria = transacciones
+    .filter(t => t.tipo === 'gasto')
+    .reduce((acc, t) => {
+      acc[t.categoria] = (acc[t.categoria] || 0) + t.monto;
+      return acc;
+    }, {});
+
+  const entries = Object.entries(porCategoria).sort((a, b) => b[1] - a[1]);
+
+  if (entries.length === 0) {
+    const p = document.createElement('p');
+    p.style.cssText = 'font-size:12px;color:var(--text-3);text-align:center;padding:.5rem 0;';
+    p.textContent = 'Sin gastos registrados aún.';
+    wrap.appendChild(p);
+    return;
+  }
+
+  const maximo = entries[0][1];
+  const colores = ['#ef4444','#f59e0b','#8b5cf6','#3b82f6','#10b981','#f97316'];
+
+  const titulo = document.createElement('div');
+  titulo.className = 'grafico-titulo';
+  titulo.textContent = 'Distribución de gastos';
+  wrap.appendChild(titulo);
+
+  entries.forEach(([cat, total], i) => {
+    const pct = Math.round((total / maximo) * 100);
+
+    const barraWrap = document.createElement('div');
+    barraWrap.className = 'barra-cat';
+
+    const header = document.createElement('div');
+    header.className = 'barra-cat-header';
+
+    const nombre = document.createElement('span');
+    nombre.className = 'barra-cat-nombre';
+    nombre.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+
+    const montoEl = document.createElement('span');
+    montoEl.className = 'barra-cat-monto';
+    montoEl.textContent = '$' + total.toLocaleString('es-CL');
+
+    header.appendChild(nombre);
+    header.appendChild(montoEl);
+
+    const bg   = document.createElement('div');
+    bg.className = 'barra-cat-bg';
+
+    const fill = document.createElement('div');
+    fill.className = 'barra-cat-fill';
+    fill.style.width = '0%';
+    fill.style.background = colores[i % colores.length];
+
+    bg.appendChild(fill);
+    barraWrap.appendChild(header);
+    barraWrap.appendChild(bg);
+    wrap.appendChild(barraWrap);
+
+    // Animar barra con pequeño delay
+    setTimeout(() => { fill.style.width = pct + '%'; }, 50 * i);
+  });
+}
+
+/* =============================================
+   PRESUPUESTO MENSUAL
+============================================= */
+/**
+ * Actualiza la barra de progreso del presupuesto mensual.
+ * Calcula gastos del mes actual y compara contra el límite ingresado.
+ */
+function actualizarPresupuesto() {
+  const limite = parseInt(inPresupuesto.value.replace(/\./g, ''), 10);
+  const wrap   = document.getElementById('presupuestoBarraWrap');
+
+  if (isNaN(limite) || limite <= 0) { wrap.style.display = 'none'; return; }
+
+  const hoy = new Date();
+  const gastosDelMes = transacciones
+    .filter(t => {
+      if (t.tipo !== 'gasto') return false;
+      const d = new Date(t.fecha + 'T00:00:00');
+      return d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear();
+    })
+    .reduce((sum, t) => sum + t.monto, 0);
+
+  const pct  = Math.min(Math.round((gastosDelMes / limite) * 100), 100);
+  const fill = document.getElementById('presupuestoBarra');
+  const pctEl = document.getElementById('presupuestoPct');
+  const textoEl = document.getElementById('presupuestoTexto');
+
+  fill.style.width = pct + '%';
+  fill.className = 'barra-fill' + (pct >= 100 ? ' peligro' : pct >= 75 ? ' alerta' : '');
+  pctEl.textContent = pct + '%';
+
+  const restante = limite - gastosDelMes;
+  textoEl.textContent = restante >= 0
+    ? `Gastado: $${gastosDelMes.toLocaleString('es-CL')} · Disponible: $${restante.toLocaleString('es-CL')}`
+    : `¡Límite superado en $${Math.abs(restante).toLocaleString('es-CL')}!`;
+
+  wrap.style.display = 'block';
+}
+
+/* =============================================
+   LIMPIAR FORMULARIO
+============================================= */
+/**
+ * Resetea todos los campos y estados visuales del formulario.
+ */
+function limpiarFormulario() {
+  [inDesc, inMonto, inEmail, inFecha].forEach(el => { el.value=''; el.classList.remove('valid','invalid'); });
+  [selTipo, selCategoria].forEach(el => { el.value=''; el.classList.remove('valid','invalid'); });
+  [errTipo, errDesc, errMonto, errCategoria, errFecha, errEmail].forEach(el => el.textContent='');
+  inDesc.focus();
+}
+
+/* =============================================
+   EXPORTAR CSV
+============================================= */
+/**
+ * Descarga el conjunto de transacciones filtradas como archivo CSV.
+ */
+function exportarCSV() {
+  const datos = filtrarTransacciones(filtroActivo, textoBusqueda);
+  if (!datos.length) { alert('No hay datos para exportar.'); return; }
+
+  const cab   = ['Tipo','Descripción','Monto (CLP)','Categoría','Fecha','Email'];
+  const filas = datos.map(t =>
+    [`"${t.tipo}"`, `"${t.descripcion}"`, t.monto, `"${t.categoria}"`, `"${t.fecha}"`, `"${t.email}"`].join(',')
+  );
+
+  const csv  = [cab.join(','), ...filas].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'finanzas.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* =============================================
+   EVENTOS PRINCIPALES
+============================================= */
+btnGuardar.addEventListener('click',  guardarTransaccion);
+btnLimpiar.addEventListener('click',  limpiarFormulario);
+btnCancelar.addEventListener('click', cancelarEdicion);
+btnExport.addEventListener('click',   exportarCSV);
+
+// Presupuesto en tiempo real
+inPresupuesto.addEventListener('input', actualizarPresupuesto);
+
+// Buscador en tiempo real
+buscador.addEventListener('input', function () {
+  textoBusqueda = this.value;
+  renderizarLista();
+});
+
+// Filtros por tipo
+document.getElementById('filtrosTipo').addEventListener('click', function (e) {
+  const btn = e.target.closest('.filtro-btn');
+  if (!btn) return;
+  document.querySelectorAll('#filtrosTipo .filtro-btn').forEach(b => b.classList.remove('activo'));
+  btn.classList.add('activo');
+  filtroActivo = btn.dataset.filtro;
+  renderizarLista();
+});
+
+// Toggle sección IA
+iaToggle.addEventListener('click', function () {
+  iaBody.classList.toggle('visible');
+  iaArrow.classList.toggle('open');
+});
+
+// Enter en email envía el formulario
+inEmail.addEventListener('keypress', e => { if (e.key === 'Enter') guardarTransaccion(); });
+
+// Poner fecha de hoy por defecto al cargar
+inFecha.value = new Date().toISOString().split('T')[0];
+
+/* =============================================
+   INICIALIZACIÓN
+============================================= */
+renderizarLista();
+actualizarStats();
+actualizarGrafico();
+</script>
+
+</body>
+</html>
